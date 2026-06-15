@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>ML Interview Questions – Complete Solutions</title>
+    <style>
+        body {
+            font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+            line-height: 1.4;
+            margin: 2rem auto;
+            max-width: 1100px;
+            padding: 20px;
+            background: white;
+        }
+        h1 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 6px; }
+        h2 { color: #2980b9; margin-top: 1.5em; border-left: 4px solid #3498db; padding-left: 12px; }
+        h3 { color: #16a085; margin-top: 1.2em; }
+        code {
+            background: #f4f4f4;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        pre {
+            background: #f8f8f8;
+            border-left: 3px solid #3498db;
+            padding: 12px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            border-radius: 6px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1em 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px 10px;
+            vertical-align: top;
+        }
+        th {
+            background: #ecf0f1;
+            font-weight: bold;
+        }
+        .note {
+            background: #fff9e0;
+            padding: 8px 12px;
+            border-left: 4px solid #f1c40f;
+            margin: 1em 0;
+        }
+        hr {
+            margin: 2em 0;
+            border: none;
+            border-top: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Complete Solutions to Top 50+ ML Interview Questions</h1>
+<p><strong>Version 1.0</strong> – Foundations, Coding, Model Application, Debugging, System Design, Bonus</p>
+
+<h2>Table of Contents</h2>
+<ol>
+    <li><a href="#foundations">Foundations & Theory</a></li>
+    <li><a href="#code">Build It Yourself (Code)</a></li>
+    <li><a href="#applying">Applying Models to Problems</a></li>
+    <li><a href="#debugging">Debugging & Production Scenarios</a></li>
+    <li><a href="#design">System & ML Design</a></li>
+    <li><a href="#bonus">Bonus Curveballs</a></li>
+</ol>
+
+<h2 id="foundations">1. Foundations & Theory</h2>
+
+<h3>1. Bias-Variance Tradeoff with a Real Example</h3>
+<ul>
+    <li><strong>Bias</strong>: error from wrong assumptions (e.g., linear model on quadratic data).</li>
+    <li><strong>Variance</strong>: error from sensitivity to small fluctuations in training data.</li>
+    <li><strong>Example – house prices</strong>: Linear regression → high bias, low variance (underfits); 20‑degree polynomial → low bias, high variance (overfits). Best model balances both.</li>
+</ul>
+
+<h3>2. Bagging vs Boosting – Variance vs Bias Reduction</h3>
+<table>
+    <tr><th>Method</th><th>Training</th><th>Effect</th><th>Reason</th></tr>
+    <tr><td>Bagging</td><td>Parallel</td><td>↓ Variance</td><td>Averages uncorrelated high‑variance models</td></tr>
+    <tr><td>Boosting</td><td>Sequential</td><td>↓ Bias</td><td>Each new model focuses on previous errors</td></tr>
+</table>
+
+<h3>3. L1 vs L2 Regularization</h3>
+<ul>
+    <li><strong>Geometric</strong>: L1 = diamond (sparse), L2 = circle (non‑sparse).</li>
+    <li><strong>Probabilistic</strong>: L1 = Laplace prior, L2 = Gaussian prior.</li>
+</ul>
+
+<h3>4. Vanishing/Exploding Gradients and Fixes</h3>
+<p><strong>Why</strong>: repeated multiplication of gradients &lt;1 or &gt;1 through many layers.<br>
+<strong>Fixes</strong>: ReLU activation, residual connections, batch/layer normalization.</p>
+
+<h3>5. Generative vs Discriminative Models</h3>
+<ul>
+    <li><strong>Generative</strong> (P(x,y)): Naïve Bayes, GANs, HMMs – can generate data.</li>
+    <li><strong>Discriminative</strong> (P(y|x)): logistic regression, SVM, CNN – only classify.</li>
+</ul>
+
+<h3>6. Kernel Trick for SVMs</h3>
+<p>Kernel functions compute dot product in high‑dimensional space without explicit mapping. RBF kernel → infinite‑dimensional, computed in O(n).</p>
+
+<h3>7. Curse of Dimensionality</h3>
+<p>As dimensions increase, distance to nearest neighbor ≈ distance to farthest. Need exponential samples to estimate density.</p>
+
+<h3>8. Why Batch Normalization Works</h3>
+<p>Smoothens loss landscape → larger learning rates; adds noise (minibatch) → regularizer; main benefit is optimization, not just covariate shift.</p>
+
+<h3>9. Temporal / Group Bias in Train/Test Split</h3>
+<ul>
+    <li><strong>Temporal</strong>: use time‑based split (past → train, future → test).</li>
+    <li><strong>Group</strong>: use group‑k‑fold to keep same entity together.</li>
+</ul>
+
+<h3>10. Parametric vs Non‑parametric Models</h3>
+<table>
+    <tr><th>Type</th><th>Parameters</th><th>Data needed</th><th>Example</th></tr>
+    <tr><td>Parametric</td><td>Fixed</td><td>Small</td><td>Linear regression</td></tr>
+    <tr><td>Non‑parametric</td><td>Grows with data</td><td>Large</td><td>k‑NN, Gaussian Process</td></tr>
+</table>
+
+<hr>
+
+<h2 id="code">2. Build It Yourself (Code)</h2>
+
+<h3>11. K‑Means from Scratch (with k‑means++)</h3>
+<pre>import numpy as np
+
+def kmeans_plus_plus_init(X, k, random_state=42):
+    np.random.seed(random_state)
+    n = X.shape[0]
+    centroids = [X[np.random.choice(n)]]
+    for _ in range(1, k):
+        dist_sq = np.min([np.sum((X - c)**2, axis=1) for c in centroids], axis=0)
+        probs = dist_sq / dist_sq.sum()
+        next_c = X[np.random.choice(n, p=probs)]
+        centroids.append(next_c)
+    return np.array(centroids)
+
+def kmeans(X, k, max_iters=100, tol=1e-4):
+    centroids = kmeans_plus_plus_init(X, k)
+    for _ in range(max_iters):
+        distances = np.linalg.norm(X[:, None] - centroids, axis=2)
+        labels = np.argmin(distances, axis=1)
+        new_centroids = np.array([X[labels == i].mean(axis=0) if np.any(labels == i) else centroids[i]
+                                  for i in range(k)])
+        if np.linalg.norm(new_centroids - centroids) &lt; tol:
+            break
+        centroids = new_centroids
+    return labels, centroids</pre>
+
+<h3>12. Gradient Descent Variants (Batch, SGD, Mini‑batch)</h3>
+<pre>def batch_gd(X, y, lr=0.01, epochs=100):
+    m, n = X.shape
+    theta = np.zeros(n)
+    for _ in range(epochs):
+        grad = (1/m) * X.T @ (X @ theta - y)
+        theta -= lr * grad
+    return theta
+
+def sgd(X, y, lr=0.01, epochs=100):
+    m, n = X.shape
+    theta = np.zeros(n)
+    for _ in range(epochs):
+        for i in range(m):
+            xi = X[i:i+1]; yi = y[i:i+1]
+            grad = xi.T @ (xi @ theta - yi)
+            theta -= lr * grad
+    return theta
+
+def mini_batch_gd(X, y, lr=0.01, epochs=100, batch_size=32):
+    m, n = X.shape
+    theta = np.zeros(n)
+    for _ in range(epochs):
+        idx = np.random.permutation(m)
+        Xs, ys = X[idx], y[idx]
+        for i in range(0, m, batch_size):
+            Xb = Xs[i:i+batch_size]; yb = ys[i:i+batch_size]
+            grad = (1/len(Xb)) * Xb.T @ (Xb @ theta - yb)
+            theta -= lr * grad
+    return theta</pre>
+
+<h3>13. Backpropagation for 2‑Layer Neural Network</h3>
+<pre>def sigmoid(x):
+    return 1/(1+np.exp(-x))
+
+def sigmoid_deriv(x):
+    return x*(1-x)
+
+def train_nn(X, y, hidden_size=4, lr=0.01, epochs=1000):
+    np.random.seed(42)
+    input_size = X.shape[1]
+    output_size = 1 if y.ndim == 1 else y.shape[1]
+    if y.ndim == 1: y = y.reshape(-1,1)
+    
+    W1 = np.random.randn(input_size, hidden_size)
+    b1 = np.zeros((1, hidden_size))
+    W2 = np.random.randn(hidden_size, output_size)
+    b2 = np.zeros((1, output_size))
+    
+    for _ in range(epochs):
+        # Forward
+        z1 = X @ W1 + b1
+        a1 = sigmoid(z1)
+        z2 = a1 @ W2 + b2
+        a2 = sigmoid(z2)
+        # Backward
+        dz2 = a2 - y
+        dW2 = a1.T @ dz2
+        db2 = np.sum(dz2, axis=0, keepdims=True)
+        da1 = dz2 @ W2.T
+        dz1 = da1 * sigmoid_deriv(a1)
+        dW1 = X.T @ dz1
+        db1 = np.sum(dz1, axis=0, keepdims=True)
+        # Update
+        W2 -= lr * dW2; b2 -= lr * db2
+        W1 -= lr * dW1; b1 -= lr * db1
+    return W1, b1, W2, b2</pre>
+
+<h3>14. Precision, Recall, F1, AUC from Raw Predictions</h3>
+<pre>def precision_recall_f1(tp, fp, fn):
+    prec = tp/(tp+fp) if tp+fp&gt;0 else 0
+    rec = tp/(tp+fn) if tp+fn&gt;0 else 0
+    f1 = 2*prec*rec/(prec+rec) if prec+rec&gt;0 else 0
+    return prec, rec, f1
+
+def auc(y_true, y_score):
+    pairs = sorted(zip(y_score, y_true), key=lambda x: x[0], reverse=True)
+    tp = fp = 0
+    n_pos = sum(y_true)
+    n_neg = len(y_true) - n_pos
+    tpr, fpr = [], []
+    for _, label in pairs:
+        if label == 1: tp += 1
+        else: fp += 1
+        tpr.append(tp/n_pos); fpr.append(fp/n_neg)
+    area = 0
+    for i in range(1, len(tpr)):
+        area += (fpr[i]-fpr[i-1]) * (tpr[i]+tpr[i-1])/2
+    return area</pre>
+
+<h3>15. K‑Fold and Stratified K‑Fold</h3>
+<pre>def kfold_indices(n, k, shuffle=True, seed=42):
+    idx = np.arange(n)
+    if shuffle:
+        np.random.seed(seed); np.random.shuffle(idx)
+    folds = []
+    sz = n // k
+    for i in range(k):
+        start = i*sz
+        end = (i+1)*sz if i&lt;k-1 else n
+        val = idx[start:end]
+        train = np.concatenate([idx[:start], idx[end:]])
+        folds.append((train, val))
+    return folds
+
+def stratified_kfold_indices(y, k, seed=42):
+    classes = np.unique(y)
+    class_idx = {c: np.where(y==c)[0] for c in classes}
+    folds = [[] for _ in range(k)]
+    for c, idxs in class_idx.items():
+        np.random.seed(seed); np.random.shuffle(idxs)
+        for i, idx in enumerate(idxs):
+            folds[i % k].append(idx)
+    result = []
+    for i in range(k):
+        val = np.array(folds[i])
+        train = np.concatenate([folds[j] for j in range(k) if j!=i])
+        result.append((train, val))
+    return result</pre>
+
+<h3>16. Decision Tree Split (Entropy / Gini)</h3>
+<pre>def gini(y):
+    _, counts = np.unique(y, return_counts=True)
+    p = counts / len(y)
+    return 1 - np.sum(p**2)
+
+def entropy(y):
+    _, counts = np.unique(y, return_counts=True)
+    p = counts / len(y)
+    return -np.sum(p * np.log2(p+1e-9))
+
+def best_split(X, y, criterion='gini'):
+    best_gain = -1
+    best_feat, best_thresh = None, None
+    parent = gini(y) if criterion=='gini' else entropy(y)
+    n = len(y)
+    for f in range(X.shape[1]):
+        for thresh in np.unique(X[:,f]):
+            left = X[:,f] &lt;= thresh
+            right = ~left
+            if left.sum()==0 or right.sum()==0: continue
+            yl, yr = y[left], y[right]
+            left_score = gini(yl) if criterion=='gini' else entropy(yl)
+            right_score = gini(yr) if criterion=='gini' else entropy(yr)
+            gain = parent - (len(yl)/n * left_score + len(yr)/n * right_score)
+            if gain &gt; best_gain:
+                best_gain = gain
+                best_feat, best_thresh = f, thresh
+    return best_feat, best_thresh, best_gain</pre>
+
+<h3>17. PCA via SVD</h3>
+<pre>def pca_svd(X, n_components):
+    X_centered = X - np.mean(X, axis=0)
+    U, S, Vt = np.linalg.svd(X_centered, full_matrices=False)
+    components = Vt[:n_components]
+    X_pca = X_centered @ components.T
+    explained_var = S**2 / np.sum(S**2)
+    return X_pca, components, explained_var[:n_components]</pre>
+
+<h3>18. Focal Loss (Imbalanced Classification)</h3>
+<pre>def focal_loss(y_true, y_pred, gamma=2.0, alpha=0.25):
+    pt = y_true * y_pred + (1-y_true)*(1-y_pred)
+    alpha_t = y_true*alpha + (1-y_true)*(1-alpha)
+    loss = -alpha_t * (1-pt)**gamma * np.log(pt+1e-8)
+    return np.mean(loss)</pre>
+
+<h3>19. Scaled Dot‑Product Attention</h3>
+<pre>def softmax(x, axis=-1):
+    e = np.exp(x - np.max(x, axis=axis, keepdims=True))
+    return e / np.sum(e, axis=axis, keepdims=True)
+
+def attention(Q, K, V, mask=None):
+    d_k = Q.shape[-1]
+    scores = Q @ K.transpose(-2,-1) / np.sqrt(d_k)
+    if mask is not None:
+        scores = scores.masked_fill(mask==0, -1e9)
+    weights = softmax(scores, axis=-1)
+    return weights @ V, weights</pre>
+
+<h3>20. Automatic Target Leakage Detection</h3>
+<pre>def detect_leakage(df, target_col, time_col=None, id_col=None):
+    warnings = []
+    for col in df.columns:
+        if col == target_col: continue
+        corr = df[col].corr(df[target_col])
+        if abs(corr) &gt; 0.99:
+            warnings.append(f"High correlation {col} → target: {corr}")
+    if id_col:
+        grouped = df.groupby(id_col)[target_col].nunique()
+        if (grouped &gt; 1).any():
+            warnings.append(f"Same {id_col} has different targets → leakage")
+    return warnings</pre>
+
+<hr>
+
+<h2 id="applying">3. Applying Models to Problems</h2>
+
+<h3>21. RF vs XGBoost vs LightGBM for Tabular Data</h3>
+<ul>
+    <li><strong>Random Forest</strong>: small data, noisy → robust baseline.</li>
+    <li><strong>XGBoost</strong>: small‑medium data, handles missing values.</li>
+    <li><strong>LightGBM</strong>: large data (&gt;100k rows), fast, leaf‑wise.</li>
+</ul>
+
+<h3>22. CNN vs RNN vs Transformer for Sequences</h3>
+<ul>
+    <li><strong>CNN</strong>: local patterns, fast → audio, short text.</li>
+    <li><strong>RNN</strong>: sequential but vanishing gradient → short sequences only.</li>
+    <li><strong>Transformer</strong>: global attention, parallel → long text, time series.</li>
+</ul>
+
+<h3>23. Severe Imbalance (1:1000)</h3>
+<p>Resampling (SMOTE), class weights, focal loss, anomaly detection, or two‑stage model.</p>
+
+<h3>24. Feature Selection with 10k+ Features</h3>
+<ol>
+    <li>Filter (variance, correlation, mutual info).</li>
+    <li>Embedded (Lasso, tree importance).</li>
+    <li>Wrapper (RFECV) on top 100‑500.</li>
+    <li>PCA / autoencoder for reduction.</li>
+</ol>
+
+<h3>25. When Transfer Learning Fails</h3>
+<p>When source and target domains very different (e.g., ImageNet → medical X‑rays). Diagnose via feature distribution (MMD, t‑SNE) and fine‑tuning layer by layer.</p>
+
+<h3>26. Evaluation with Cost Asymmetry</h3>
+<p>Use <strong>expected cost</strong> = C_FP·FPR·N_neg + C_FN·FNR·N_pos. Optimize threshold to minimize cost.</p>
+
+<h3>27. Missing Data Strategies</h3>
+<table>
+    <tr><th>Mechanism</th><th>Strategy</th></tr>
+    <tr><td>MCAR</td><td>Listwise deletion, mean imputation</td></tr>
+    <tr><td>MAR</td><td>MICE, k‑NN, regression imputation</td></tr>
+    <tr><td>MNAR</td><td>Indicator + imputed value, separate category</td></tr>
+</table>
+
+<h3>28. When Clustering over Classification (even with labels)</h3>
+<p>Labels too coarse, exploratory analysis, or noisy labels – clustering finds subgroups.</p>
+
+<h3>29. Hyperparameter Search Tradeoffs</h3>
+<table>
+    <tr><th>Method</th><th>Pros</th><th>Cons</th></tr>
+    <tr><td>Grid</td><td>Exhaustive</td><td>Wastes time on unimportant params</td></tr>
+    <tr><td>Random</td><td>Better high‑dim exploration</td><td>May miss optimum</td></tr>
+    <tr><td>Bayesian</td><td>Efficient, low trials</td><td>Complex, sequential</td></tr>
+</table>
+
+<h3>30. Model Complexity with Only 500 Samples</h3>
+<p>Simple models (linear, shallow tree), strong regularization, cross‑validation, Bayesian methods (GP). Avoid deep learning unless pretrained.</p>
+
+<hr>
+
+<h2 id="debugging">4. Debugging & Production Scenarios</h2>
+
+<h3>31. Training Great, Production Terrible – Checklist</h3>
+<ol>
+    <li>Train/test distribution shift (PSI, KS test).</li>
+    <li>Preprocessing identical.</li>
+    <li>Target leakage in training.</li>
+    <li>Temporal split respected.</li>
+    <li>Overfitting to validation set.</li>
+    <li>Production data quality.</li>
+</ol>
+
+<h3>32. Offline Metrics Up, A/B Test Worse</h3>
+<p>Offline metric ≠ business goal, validation sample not representative, system effects (latency), feedback loops.</p>
+
+<h3>33. 99% Accuracy but Business Says Useless</h3>
+<p>Imbalanced data → predicts majority class. Use precision/recall, F1, cost matrix.</p>
+
+<h3>34. Performance Degrades 3 Months Post‑Deployment</h3>
+<ul>
+    <li><strong>Data drift</strong>: PSI &gt;0.2 → retrain on recent data.</li>
+    <li><strong>Concept drift</strong>: monitor AUC over time → online learning or weighted retraining.</li>
+</ul>
+
+<h3>35. Feature Not Available at Inference</h3>
+<p>Remove it, find proxy, build a model to predict it, or use only for training.</p>
+
+<h3>36. Explainability for Deep Learning (Loan Approvals)</h3>
+<p>SHAP, LIME, surrogate model (logistic regression on embeddings), counterfactuals.</p>
+
+<h3>37. Test for Data Leakage Empirically</h3>
+<p>Train a model on suspect feature alone; if AUC≈1 on test → leakage. For time series: train on past, test on future; if too high → leakage.</p>
+
+<h3>38. Model Bias Against a Subgroup</h3>
+<p><strong>Detect</strong>: disparate impact (&lt;0.8), equal opportunity difference. <strong>Mitigate</strong>: reweight samples, adversarial debiasing, adjust thresholds per group.</p>
+
+<h3>39. Latency Spikes 10x – First Three Checks</h3>
+<ol>
+    <li>Model size / caching (cache miss?).</li>
+    <li>Database / feature store latency.</li>
+    <li>Traffic spike or autoscaling lag.</li>
+</ol>
+
+<h3>40. Random Seed Changes Metrics – Reproducibility</h3>
+<p>Fix all seeds, version control data splits, log commit hash and seed, use deterministic algorithms.</p>
+
+<hr>
+
+<h2 id="design">5. System & ML Design</h2>
+
+<h3>41. Recommendation System (Cold Start + Scale)</h3>
+<p>Two‑tower (user + item), candidate gen (collaborative + content‑based), ranking DNN, FAISS for retrieval, cold start via metadata.</p>
+
+<h3>42. Real‑Time Fraud Detection (&lt;100ms)</h3>
+<p>Redis feature store, Kafka+Flink streaming, lightweight XGBoost or quantized NN, fallback rules, in‑memory serving.</p>
+
+<h3>43. Search Ranking – Candidate Generation + Re‑ranking</h3>
+<p>BM25 + embedding retrieval → cross‑encoder (BERT) on top K. Elasticsearch + Triton.</p>
+
+<h3>44. ML System Serving 1M Predictions/Second</h3>
+<p>Load balancing, dynamic batching on GPU, model distillation, caching, async inference, hardware GPUs/CPUs.</p>
+
+<h3>45. Near‑Duplicate Detection at Scale</h3>
+<p>Images: pHash/SimHash + LSH. Text: MinHash + LSH or embeddings + FAISS. Distributed index (Cassandra+FAISS).</p>
+
+<h3>46. A/B Testing Framework for ML Models</h3>
+<p>User‑level randomization, t‑test / delta method, gradual ramp‑up (1→10→50→100%), automated rollback, global holdout.</p>
+
+<h3>47. Feature Store for 50‑Person Team</h3>
+<p>Offline: S3+Parquet. Online: Redis/DynamoDB. Registry: Feast. APIs: Python SDK + REST/gRPC. Access control.</p>
+
+<h3>48. MLOps Pipeline (Retraining, Monitoring, Rollback)</h3>
+<p>CI/CD (GitHub Actions), training (Kubeflow/Airflow), model registry (MLflow), canary deployment on K8s, monitoring (Prometheus+Evidently), auto‑rollback.</p>
+
+<h3>49. Content Moderation (ML + Human Review)</h3>
+<p>ML model scores → low confidence → human queue. Active learning, human tool (batch review, consensus), feedback loop retrains model.</p>
+
+<h3>50. Multi‑Modal Fusion (Text, Image, Tabular)</h3>
+<ul>
+    <li><strong>Early fusion</strong>: concatenate after encoding.</li>
+    <li><strong>Late fusion</strong>: separate models, average predictions.</li>
+    <li><strong>Stacking</strong>: meta‑model on modality outputs. Best for deepfake detection.</li>
+</ul>
+
+<hr>
+
+<h2 id="bonus">6. Bonus Curveballs</h2>
+
+<h3>51. One Metric for Production</h3>
+<p><strong>Business metric</strong> (e.g., revenue per user) – captures accuracy, latency, drift, and business value.</p>
+
+<h3>52. Explain Transformers to a Non‑Technical PM</h3>
+<p>“Imagine reading a sentence while highlighting which previous words help you understand the next word. Unlike reading word‑by‑word (RNN), the transformer looks at all words at once and decides how much attention to pay to each. It’s like a team of experts, each focusing on different relationships, then they vote on the best interpretation.”</p>
+
+<h3>53. Explain a Black‑Box Ensemble Prediction to a Regulator</h3>
+<p>Use <strong>Shapley values</strong> – each feature’s contribution to the prediction compared to the average, estimated by sampling feature subsets.</p>
+
+<h3>54. Design an Experiment to Prove Causality</h3>
+<p>Randomized controlled trial (A/B test). If not possible, use instrumental variables or difference‑in‑differences.</p>
+
+<h3>55. Compute Free vs Data Free</h3>
+<ul>
+    <li><strong>Compute free, data fixed</strong>: huge ensembles, exhaustive search, data augmentation, bootstrapping.</li>
+    <li><strong>Data free, compute fixed</strong>: active learning, data distillation, feature selection, simple models that scale with data.</li>
+</ul>
+
+<hr>
+<p><em>End of documentation. Use File → Save As → Word Document (.docx) to convert this HTML into a Word file.</em></p>
+</body>
+</html>
